@@ -1,0 +1,1122 @@
+[
+  {
+    "id": 1,
+    "category": "Agents and Workflows",
+    "weightage": "17%",
+    "question": "Invoice processing always runs extract, validate, match, then draft. Auditors need identical control flow each run. Which design fits?",
+    "options": [
+      "A. An autonomous agent told in its system prompt to follow the order",
+      "B. A code-driven prompt chain with programmatic gates between steps",
+      "C. An orchestrator that plans new subtasks for every invoice",
+      "D. Four parallel calls whose outputs are merged at the end"
+    ],
+    "correct_index": 1,
+    "explanation": "The steps and failure checks are known in advance, so code should own the transitions. Prompt instructions do not guarantee order, and dependent steps cannot run in parallel.",
+    "revision_note": "Workflows vs agents. Takeaway: if you can draw the graph before runtime, encode it in code.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/chain-prompts"
+  },
+  {
+    "id": 2,
+    "category": "Agents and Workflows",
+    "weightage": "17%",
+    "question": "A coding task needs edits to an unknown number of files and repeated test runs. Tests are reliable and a sandbox exists. What should you build?",
+    "options": [
+      "A. A bounded agent loop that edits, runs tests, and iterates on failures",
+      "B. A fixed three-step chain with exactly one edit step",
+      "C. Majority voting across five independent patch attempts",
+      "D. A single call that returns every patch at once"
+    ],
+    "correct_index": 0,
+    "explanation": "The path is open-ended and test results give ground truth after each action. Turn and budget limits keep the loop from running away.",
+    "revision_note": "When agents are justified. Takeaway: pair an agent with objective feedback and a hard stop.",
+    "reference_url": "https://code.claude.com/docs/en/agent-sdk/overview"
+  },
+  {
+    "id": 3,
+    "category": "Agents and Workflows",
+    "weightage": "17%",
+    "question": "A research agent's main context fills with raw file and search output, and final answers degrade. What is the best structural fix?",
+    "options": [
+      "A. Delegate exploration to subagents that return concise findings",
+      "B. Raise max_tokens on the final answer",
+      "C. Tell the agent to forget tool output it no longer needs",
+      "D. Run the same agent three times and pick the longest answer"
+    ],
+    "correct_index": 0,
+    "explanation": "Each subagent works in its own context, and only its final report returns to the parent. That keeps intermediate output out of the main thread.",
+    "revision_note": "Subagent context isolation. Takeaway: delegate high-volume, separable work.",
+    "reference_url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+  },
+  {
+    "id": 4,
+    "category": "Agents and Workflows",
+    "weightage": "17%",
+    "question": "A delegated subagent ignores a constraint the user stated earlier in the main conversation. What is the most likely cause?",
+    "options": [
+      "A. The subagent's max_tokens is lower than the parent's",
+      "B. Subagents always ignore constraints written in natural language",
+      "C. A non-fork subagent does not receive the parent's conversation history",
+      "D. The parent summarized the subagent's final report"
+    ],
+    "correct_index": 2,
+    "explanation": "A non-fork subagent starts with its own system prompt and the delegation prompt. Constraints must be passed explicitly in one of those.",
+    "revision_note": "What subagents inherit. Takeaway: put paths, decisions, and constraints in the delegation prompt.",
+    "reference_url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+  },
+  {
+    "id": 5,
+    "category": "Agents and Workflows",
+    "weightage": "17%",
+    "question": "A team needs a policy that blocks any agent shell command touching production, even if the model decides it is safe. What should enforce it?",
+    "options": [
+      "A. A system prompt with a strongly worded prohibition",
+      "B. A PostToolUse hook that logs production commands",
+      "C. A PreToolUse deny hook, backed by restricted production credentials",
+      "D. A second model call that reviews the final answer"
+    ],
+    "correct_index": 2,
+    "explanation": "PreToolUse runs before execution and can deny deterministically. Restricted credentials limit damage if command matching is bypassed.",
+    "revision_note": "Agent SDK hooks. Takeaway: prevent before execution and layer with least privilege.",
+    "reference_url": "https://code.claude.com/docs/en/agent-sdk/hooks"
+  },
+  {
+    "id": 6,
+    "category": "Agents and Workflows",
+    "weightage": "17%",
+    "question": "An Agent SDK service must resume sessions after containers are recycled. Local disk is ephemeral. What should you add?",
+    "options": [
+      "A. A SessionStore adapter, plus separate storage for working files",
+      "B. A larger max_turns value",
+      "C. A SessionStore only, since it also mirrors all workspace files",
+      "D. A longer system prompt summarizing earlier sessions"
+    ],
+    "correct_index": 0,
+    "explanation": "SessionStore mirrors transcripts to durable storage. CLAUDE.md files and working-directory artifacts need their own persistence.",
+    "revision_note": "Agent SDK hosting state. Takeaway: transcript persistence is not workspace persistence.",
+    "reference_url": "https://code.claude.com/docs/en/agent-sdk/session-storage"
+  },
+  {
+    "id": 7,
+    "category": "Agents and Workflows",
+    "weightage": "17%",
+    "question": "A CI agent must end within 10 minutes. It already sets max_turns. Some runs still hang on a slow command. What is missing?",
+    "options": [
+      "A. An external wall-clock deadline enforced by the application or CI",
+      "B. A prompt asking the agent to watch the clock",
+      "C. A subagent stall timeout used as the job deadline",
+      "D. A higher max_turns so it can recover"
+    ],
+    "correct_index": 0,
+    "explanation": "max_turns bounds turns, not elapsed time, and there is no top-level session timeout. A stall watchdog is not a total runtime limit.",
+    "revision_note": "Termination bounds. Takeaway: enforce turns and wall-clock time separately.",
+    "reference_url": "https://code.claude.com/docs/en/agent-sdk/hosting"
+  },
+  {
+    "id": 8,
+    "category": "Agents and Workflows",
+    "weightage": "17%",
+    "question": "A support bot handles billing, outages, and security. Tuning one category keeps hurting the others. Categories are easy to classify. What helps?",
+    "options": [
+      "A. Add more examples from all categories to one prompt",
+      "B. Route each request to a specialized prompt and tool set",
+      "C. Run every specialist on every request",
+      "D. Let an evaluator rewrite answers until they look consistent"
+    ],
+    "correct_index": 1,
+    "explanation": "Routing separates concerns so each prompt can be tuned independently. Running every specialist adds cost and a selection problem.",
+    "revision_note": "Routing pattern. Takeaway: split when one prompt's improvements dilute another task.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/chain-prompts"
+  },
+  {
+    "id": 9,
+    "category": "Agents and Workflows",
+    "weightage": "17%",
+    "question": "A team wants a hosted agent loop rather than operating SDK containers, but tools must reach a private network. Which option fits?",
+    "options": [
+      "A. Managed Agents with a self-hosted sandbox worker",
+      "B. Managed Agents with only the default cloud sandbox",
+      "C. A raw Messages API loop with no tools",
+      "D. Claude Code run manually by an engineer"
+    ],
+    "correct_index": 0,
+    "explanation": "Managed Agents hosts the loop, and a self-hosted sandbox executes tools on your infrastructure. Tool results still reach Anthropic, so confirm compliance needs.",
+    "revision_note": "Managed Agents hosting boundaries. Takeaway: local tool execution does not mean local data.",
+    "reference_url": "https://code.claude.com/docs/en/agent-sdk/hosting"
+  },
+  {
+    "id": 10,
+    "category": "Agents and Workflows",
+    "weightage": "17%",
+    "question": "A due-diligence tool cannot know which topics to investigate until it sees the company. It must return one report. Which pattern fits?",
+    "options": [
+      "A. Prompt chaining with ten fixed sections",
+      "B. Voting across identical prompts",
+      "C. Orchestrator-workers with runtime task decomposition",
+      "D. Routing to exactly one specialist"
+    ],
+    "correct_index": 2,
+    "explanation": "The orchestrator derives subtasks from the input, delegates them, and synthesizes results. Fixed sections cannot adapt to unknown topics.",
+    "revision_note": "Orchestrator-workers vs parallelization. Takeaway: ask who defines the subtasks and when.",
+    "reference_url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+  },
+  {
+    "id": 11,
+    "category": "Agents and Workflows",
+    "weightage": "17%",
+    "question": "An agent sends refunds. Reversible lookups are safe, but payments cannot be undone. Where should human approval go?",
+    "options": [
+      "A. Before every tool call, including lookups",
+      "B. After the payment, during log review",
+      "C. Only when the model reports low confidence",
+      "D. At a code-enforced gate before each payment call"
+    ],
+    "correct_index": 3,
+    "explanation": "Gating by impact and reversibility protects the irreversible step without flooding reviewers. Self-reported confidence misses confident errors.",
+    "revision_note": "Human-in-the-loop design. Takeaway: approve the exact action and parameters before execution.",
+    "reference_url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+  },
+  {
+    "id": 12,
+    "category": "Agents and Workflows",
+    "weightage": "17%",
+    "question": "A parent agent spawns many subagents, which spawn more, causing cost spikes and rate limits. What is the best control?",
+    "options": [
+      "A. Ask each subagent to be brief",
+      "B. Cap spawn depth, concurrency, and total budget",
+      "C. Give every subagent all tools so it finishes sooner",
+      "D. Remove maxTurns so work is not repeated"
+    ],
+    "correct_index": 1,
+    "explanation": "Runtime limits are enforced regardless of how the model decides to delegate. Prompt guidance alone only steers behavior.",
+    "revision_note": "Subagent limits. Takeaway: bound the agent tree in configuration.",
+    "reference_url": "https://code.claude.com/docs/en/agent-sdk/subagents"
+  },
+  {
+    "id": 13,
+    "category": "Applications and Integration",
+    "weightage": "20%",
+    "question": "Responses sometimes end mid-sentence and stop_reason is max_tokens. What should the application do?",
+    "options": [
+      "A. Treat the output as incomplete and raise the limit or continue",
+      "B. Treat it as a normal completion",
+      "C. Retry with the identical request until it ends",
+      "D. Switch to the Batch API to remove the limit"
+    ],
+    "correct_index": 0,
+    "explanation": "max_tokens means generation hit the requested cap. The application should not treat truncated output as complete.",
+    "revision_note": "stop_reason handling. Takeaway: branch on stop_reason before using output.",
+    "reference_url": "https://docs.anthropic.com/en/api/handling-stop-reasons"
+  },
+  {
+    "id": 14,
+    "category": "Applications and Integration",
+    "weightage": "20%",
+    "question": "Claude returns two tool_use blocks in one turn. How must the results be sent back?",
+    "options": [
+      "A. In two separate user messages",
+      "B. In an assistant message after the tool_use blocks",
+      "C. In one user message with a tool_result for each tool_use_id",
+      "D. In the system prompt on the next request"
+    ],
+    "correct_index": 2,
+    "explanation": "Every tool call needs a matching tool_result, returned together in the next user message. Splitting or omitting them breaks the conversation structure or parallel behavior.",
+    "revision_note": "Tool result pairing. Takeaway: one assistant turn of calls, one user turn of results.",
+    "reference_url": "https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/implement-tool-use"
+  },
+  {
+    "id": 15,
+    "category": "Applications and Integration",
+    "weightage": "20%",
+    "question": "A request fails with 400 after you add a text note before the tool_result blocks in a user message. What is the fix?",
+    "options": [
+      "A. Change the role of the message to assistant",
+      "B. Place all tool_result blocks first, then any text",
+      "C. Remove tool_use_id from each result",
+      "D. Send the text in a second assistant message first"
+    ],
+    "correct_index": 1,
+    "explanation": "In a user message that answers tool calls, tool_result blocks must come before other content. They must also directly follow the assistant tool_use turn.",
+    "revision_note": "tool_result ordering. Takeaway: results first, commentary after.",
+    "reference_url": "https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/implement-tool-use"
+  },
+  {
+    "id": 16,
+    "category": "Applications and Integration",
+    "weightage": "20%",
+    "question": "You must classify 80,000 documents overnight at lower cost. No user is waiting. Which API approach fits best?",
+    "options": [
+      "A. Stream each request from one worker",
+      "B. Message Batches with a unique custom_id per request",
+      "C. Synchronous calls with aggressive retries",
+      "D. One giant prompt containing all documents"
+    ],
+    "correct_index": 1,
+    "explanation": "Batch processing is built for asynchronous high-volume work at discounted pricing. custom_id maps each result back to its input.",
+    "revision_note": "Message Batches API. Takeaway: use batch when latency tolerance allows up to 24 hours.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/batch-processing"
+  },
+  {
+    "id": 17,
+    "category": "Applications and Integration",
+    "weightage": "20%",
+    "question": "Batch results are written to the wrong customer records. Code pairs result line N with input N. What is wrong?",
+    "options": [
+      "A. Batches allow only one request per customer",
+      "B. The batch must be streamed",
+      "C. Results can arrive in any order; match on custom_id",
+      "D. Results are sorted by output length, so sort inputs too"
+    ],
+    "correct_index": 2,
+    "explanation": "Batch result order is not guaranteed to match request order. custom_id is the reliable join key.",
+    "revision_note": "Batch result retrieval. Takeaway: never join by position.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/batch-processing"
+  },
+  {
+    "id": 18,
+    "category": "Applications and Integration",
+    "weightage": "20%",
+    "question": "While streaming a tool call, your parser fails on partial JSON in input_json_delta events. What should it do?",
+    "options": [
+      "A. Accumulate fragments and parse after content_block_stop",
+      "B. Parse every delta as a complete JSON object",
+      "C. Ignore the deltas and read input from message_start",
+      "D. Disable tools whenever streaming is on"
+    ],
+    "correct_index": 0,
+    "explanation": "input_json_delta carries partial JSON strings for a content block. The complete input is available once the fragments for that block are joined.",
+    "revision_note": "Streaming events. Takeaway: buffer by content block index.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/streaming"
+  },
+  {
+    "id": 19,
+    "category": "Applications and Integration",
+    "weightage": "20%",
+    "question": "A streamed request returns HTTP 200, then fails partway with an overloaded error. How should the client respond?",
+    "options": [
+      "A. Treat HTTP 200 as success and save the partial text",
+      "B. Retry immediately in a tight loop",
+      "C. Raise max_tokens and keep reading the closed stream",
+      "D. Handle the error event, mark output partial, and retry with backoff"
+    ],
+    "correct_index": 3,
+    "explanation": "Errors can occur after a stream has started, so status alone is not enough. Partial output should not be treated as final.",
+    "revision_note": "Streaming error handling. Takeaway: success requires a completed message, not just a 200.",
+    "reference_url": "https://docs.anthropic.com/en/api/errors"
+  },
+  {
+    "id": 20,
+    "category": "Applications and Integration",
+    "weightage": "20%",
+    "question": "Traffic bursts cause 429 responses. Retries fire instantly and make it worse. What is the best client behavior?",
+    "options": [
+      "A. Retry instantly with more parallel workers",
+      "B. Honor retry-after, then use exponential backoff with jitter",
+      "C. Convert 429 responses into empty successes",
+      "D. Increase max_tokens to use capacity faster"
+    ],
+    "correct_index": 1,
+    "explanation": "429 signals a rate limit, and retry-after indicates when to try again. Backoff with jitter prevents synchronized retry storms.",
+    "revision_note": "Rate limits and retries. Takeaway: throttle on the client before the server has to.",
+    "reference_url": "https://docs.anthropic.com/en/api/rate-limits"
+  },
+  {
+    "id": 21,
+    "category": "Applications and Integration",
+    "weightage": "20%",
+    "question": "A chatbot forgets earlier turns because each Messages API call sends only the latest message. What is correct?",
+    "options": [
+      "A. Pass a conversation_id so the API restores history",
+      "B. Set stream to true to retain state",
+      "C. Send the relevant prior turns in the messages array each time",
+      "D. Enable prompt caching, which stores conversation memory"
+    ],
+    "correct_index": 2,
+    "explanation": "The Messages API is stateless, so the application supplies the history. Prompt caching reduces repeated processing but does not remember anything for you.",
+    "revision_note": "Stateless Messages API. Takeaway: your application owns conversation state.",
+    "reference_url": "https://docs.anthropic.com/en/api/messages"
+  },
+  {
+    "id": 22,
+    "category": "Applications and Integration",
+    "weightage": "20%",
+    "question": "The same large PDF is analyzed in many separate requests. Re-encoding and uploading it each time is wasteful. What helps?",
+    "options": [
+      "A. Upload once with the Files API and reference its file_id",
+      "B. Paste the filename into the prompt",
+      "C. Use a longer stop sequence",
+      "D. Split the PDF into one request per byte range"
+    ],
+    "correct_index": 0,
+    "explanation": "The Files API stores a file for reuse by ID across requests. Its content still counts toward input tokens when used.",
+    "revision_note": "Files API. Takeaway: reuse saves upload overhead, not token usage.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/files"
+  },
+  {
+    "id": 23,
+    "category": "Applications and Integration",
+    "weightage": "20%",
+    "question": "A response using a server tool returns stop_reason pause_turn. What should the application do?",
+    "options": [
+      "A. Show the output as final",
+      "B. Delete the assistant turn and start over",
+      "C. Send a tool_result you invent for the server tool",
+      "D. Send the response back as-is so Claude can continue the turn"
+    ],
+    "correct_index": 3,
+    "explanation": "pause_turn indicates a long-running turn was paused. Passing the assistant content back lets the model resume.",
+    "revision_note": "stop_reason pause_turn. Takeaway: continue the turn rather than treating it as done.",
+    "reference_url": "https://docs.anthropic.com/en/api/handling-stop-reasons"
+  },
+  {
+    "id": 24,
+    "category": "Applications and Integration",
+    "weightage": "20%",
+    "question": "An app crashes reading content[0].text when Claude's response starts with a tool call. What is the robust fix?",
+    "options": [
+      "A. Always read the last character of content",
+      "B. Disable all tools in production",
+      "C. Set temperature to zero",
+      "D. Iterate content blocks and handle each by its type"
+    ],
+    "correct_index": 3,
+    "explanation": "Response content is a list that can hold text, tool_use, and other block types. Code should dispatch on type rather than assume position.",
+    "revision_note": "Content block handling. Takeaway: never assume the first block is text.",
+    "reference_url": "https://docs.anthropic.com/en/api/messages"
+  },
+  {
+    "id": 25,
+    "category": "Applications and Integration",
+    "weightage": "20%",
+    "question": "An automation script needs Claude Code to run once in CI and return machine-readable output. What should it use?",
+    "options": [
+      "A. An interactive session scraped with regex",
+      "B. A screenshot of the terminal",
+      "C. A CLAUDE.md that says the user is a robot",
+      "D. claude -p with --output-format json"
+    ],
+    "correct_index": 3,
+    "explanation": "Print mode runs non-interactively, and JSON output gives structured fields for scripts. Scraping interactive output is brittle.",
+    "revision_note": "Headless mode. Takeaway: use structured output for automation.",
+    "reference_url": "https://code.claude.com/docs/en/headless"
+  },
+  {
+    "id": 26,
+    "category": "Applications and Integration",
+    "weightage": "20%",
+    "question": "A tool that charges a card times out, and the agent retries it. Customers are billed twice. What should the integration add?",
+    "options": [
+      "A. A prompt saying never to retry",
+      "B. An idempotency key and a status check before re-executing",
+      "C. A larger context window",
+      "D. A PostToolUse log of successful charges only"
+    ],
+    "correct_index": 1,
+    "explanation": "A timeout does not prove the action failed. Idempotent execution makes retries safe regardless of model behavior.",
+    "revision_note": "Side-effecting tools. Takeaway: design every write tool to tolerate retries.",
+    "reference_url": "https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/implement-tool-use"
+  },
+  {
+    "id": 27,
+    "category": "Claude Code",
+    "weightage": "8%",
+    "question": "Every developer should get the repository's build and test conventions in Claude Code automatically. Where do they belong?",
+    "options": [
+      "A. In each developer's user-level CLAUDE.md",
+      "B. In a chat message pasted each morning",
+      "C. In a project CLAUDE.md committed to the repository",
+      "D. In .claude/settings.local.json"
+    ],
+    "correct_index": 2,
+    "explanation": "A committed project CLAUDE.md is shared with everyone working in the repository. User and local files stay on one machine.",
+    "revision_note": "CLAUDE.md scopes. Takeaway: share team conventions through version control.",
+    "reference_url": "https://code.claude.com/docs/en/memory"
+  },
+  {
+    "id": 28,
+    "category": "Claude Code",
+    "weightage": "8%",
+    "question": "An organization must deny access to secret files, and developers must not be able to override the rule. Where should it be set?",
+    "options": [
+      "A. Managed policy settings",
+      "B. A project CLAUDE.md instruction",
+      "C. Each user's ~/.claude/settings.json",
+      "D. A slash command developers run first"
+    ],
+    "correct_index": 0,
+    "explanation": "Managed settings take precedence over user and project settings. CLAUDE.md is guidance, not enforcement.",
+    "revision_note": "Settings precedence. Takeaway: put mandatory controls in managed settings.",
+    "reference_url": "https://code.claude.com/docs/en/settings"
+  },
+  {
+    "id": 29,
+    "category": "Claude Code",
+    "weightage": "8%",
+    "question": "A long release checklist bloats CLAUDE.md, though it is needed only during releases. What is the best home for it?",
+    "options": [
+      "A. Keep it in CLAUDE.md in capital letters",
+      "B. A skill whose description says when to use it",
+      "C. A .env file",
+      "D. A permission allow rule"
+    ],
+    "correct_index": 1,
+    "explanation": "A skill's full instructions load when relevant or invoked. This keeps always-loaded context small.",
+    "revision_note": "Skills vs CLAUDE.md. Takeaway: CLAUDE.md for always-true facts, skills for on-demand procedures.",
+    "reference_url": "https://code.claude.com/docs/en/skills"
+  },
+  {
+    "id": 30,
+    "category": "Claude Code",
+    "weightage": "8%",
+    "question": "A platform team wants to share commands, hooks, skills, and MCP config across many repositories with versioning. What should it use?",
+    "options": [
+      "A. A copied CLAUDE.md in each repository",
+      "B. A shell alias on each laptop",
+      "C. A single shared chat transcript",
+      "D. A plugin distributed through a marketplace"
+    ],
+    "correct_index": 3,
+    "explanation": "Plugins bundle these components into an installable unit. A marketplace supports discovery and updates.",
+    "revision_note": "Plugins. Takeaway: package cross-repository tooling instead of copying files.",
+    "reference_url": "https://code.claude.com/docs/en/plugins"
+  },
+  {
+    "id": 31,
+    "category": "Claude Code",
+    "weightage": "8%",
+    "question": "Code must be auto-formatted after every file edit, without depending on Claude remembering to do it. What should you configure?",
+    "options": [
+      "A. A CLAUDE.md line asking for formatting",
+      "B. A subagent invoked when Claude chooses",
+      "C. A PostToolUse hook matching Edit and Write",
+      "D. A deny rule for unformatted files"
+    ],
+    "correct_index": 2,
+    "explanation": "Hooks run deterministically on lifecycle events. A PostToolUse hook runs the formatter after each successful edit.",
+    "revision_note": "Claude Code hooks. Takeaway: use hooks for actions that must always happen.",
+    "reference_url": "https://code.claude.com/docs/en/hooks"
+  },
+  {
+    "id": 32,
+    "category": "Claude Code",
+    "weightage": "8%",
+    "question": "Before a risky refactor, you want Claude Code to investigate and propose an approach without editing source files. Which mode?",
+    "options": [
+      "A. Plan mode",
+      "B. bypassPermissions mode",
+      "C. acceptEdits mode",
+      "D. A headless run with all tools allowed"
+    ],
+    "correct_index": 0,
+    "explanation": "Plan mode is for exploring and proposing changes before making them. The other choices permit or auto-approve modifications.",
+    "revision_note": "Permission modes. Takeaway: plan first for large or risky changes.",
+    "reference_url": "https://code.claude.com/docs/en/permissions"
+  },
+  {
+    "id": 33,
+    "category": "Eval, Testing, and Debugging",
+    "weightage": "10%",
+    "question": "A prompt change looks better on three hand-picked examples. What should you do before shipping?",
+    "options": [
+      "A. Ship, since manual checks passed",
+      "B. Ask Claude whether the new prompt is better",
+      "C. Run old and new prompts on a representative golden test set",
+      "D. Test only the three examples again at higher max_tokens"
+    ],
+    "correct_index": 2,
+    "explanation": "A representative set with edge cases reveals regressions that a few examples miss. Comparing both versions on identical inputs isolates the change.",
+    "revision_note": "Golden test sets. Takeaway: every prompt change gets a regression run.",
+    "reference_url": "https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests"
+  },
+  {
+    "id": 34,
+    "category": "Eval, Testing, and Debugging",
+    "weightage": "10%",
+    "question": "An LLM judge scores support answers, but its ratings often disagree with expert reviewers. What is the best next step?",
+    "options": [
+      "A. Trust the judge because it is consistent",
+      "B. Calibrate its rubric against human-labeled examples and remeasure",
+      "C. Average many scores from the same unchanged rubric",
+      "D. Ask the judge to rate its own accuracy"
+    ],
+    "correct_index": 1,
+    "explanation": "A judge needs explicit criteria and measured agreement with humans. Repeating a flawed rubric reproduces its bias.",
+    "revision_note": "LLM-as-judge calibration. Takeaway: validate the judge before trusting its scores.",
+    "reference_url": "https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests"
+  },
+  {
+    "id": 35,
+    "category": "Eval, Testing, and Debugging",
+    "weightage": "10%",
+    "question": "A model must output one of five labels. Which grading method is most reliable and cheapest?",
+    "options": [
+      "A. An LLM judge scoring tone from 1 to 10",
+      "B. Manual review of every output",
+      "C. Comparing response lengths",
+      "D. Code-based exact match against labeled answers"
+    ],
+    "correct_index": 3,
+    "explanation": "Closed-set outputs can be checked deterministically. Code grading is fast, repeatable, and inexpensive.",
+    "revision_note": "Grading methods. Takeaway: use code grading wherever correctness is exact.",
+    "reference_url": "https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests"
+  },
+  {
+    "id": 36,
+    "category": "Eval, Testing, and Debugging",
+    "weightage": "10%",
+    "question": "An agent picks the wrong tool in production. The application logs show only the final answer. What should you capture first?",
+    "options": [
+      "A. The full request and response trace, including tools and results",
+      "B. The browser's screen size",
+      "C. Only the user's satisfaction score",
+      "D. A larger sample of final answers"
+    ],
+    "correct_index": 0,
+    "explanation": "The system prompt, tool definitions, history, and tool calls show what the model actually saw. Without them the diagnosis is guesswork.",
+    "revision_note": "Agent debugging. Takeaway: log every turn with request identifiers.",
+    "reference_url": "https://code.claude.com/docs/en/monitoring-usage"
+  },
+  {
+    "id": 37,
+    "category": "Eval, Testing, and Debugging",
+    "weightage": "10%",
+    "question": "RAG answers are wrong. You need to know whether retrieval or generation is failing. What is the best approach?",
+    "options": [
+      "A. Increase temperature and compare",
+      "B. Grade only the final answer on more queries",
+      "C. Evaluate retrieved passages separately from answer faithfulness",
+      "D. Replace the model before testing"
+    ],
+    "correct_index": 2,
+    "explanation": "Separate metrics locate the failing stage. If the right passage was never retrieved, prompt changes to generation will not fix it.",
+    "revision_note": "RAG evaluation. Takeaway: test each pipeline stage independently.",
+    "reference_url": "https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests"
+  },
+  {
+    "id": 38,
+    "category": "Eval, Testing, and Debugging",
+    "weightage": "10%",
+    "question": "A production bug comes from an unusual input. After fixing the prompt, how do you keep it from returning?",
+    "options": [
+      "A. Note it in a team chat",
+      "B. Add the case and expected behavior to the regression set",
+      "C. Lower max_tokens",
+      "D. Delete the failing log"
+    ],
+    "correct_index": 1,
+    "explanation": "Turning failures into test cases protects against later regressions. Test sets should grow from real traffic.",
+    "revision_note": "Regression testing. Takeaway: every fixed bug becomes a permanent case.",
+    "reference_url": "https://docs.anthropic.com/en/docs/test-and-evaluate/develop-tests"
+  },
+  {
+    "id": 39,
+    "category": "Eval, Testing, and Debugging",
+    "weightage": "10%",
+    "question": "Tool calls fail because Claude supplies dates in mixed formats. What should you try first?",
+    "options": [
+      "A. Retry until a parseable date appears",
+      "B. Accept any string and guess the format silently",
+      "C. Move to the Batch API",
+      "D. State the required format in the schema and return clear errors"
+    ],
+    "correct_index": 3,
+    "explanation": "Precise parameter descriptions guide correct calls. An actionable error result lets Claude correct itself.",
+    "revision_note": "Debugging tool inputs. Takeaway: fix the tool contract before adding retries.",
+    "reference_url": "https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/implement-tool-use"
+  },
+  {
+    "id": 40,
+    "category": "Model Selection and Optimization",
+    "weightage": "12%",
+    "question": "A high-volume intent classifier needs low latency and cost. Which model strategy is soundest?",
+    "options": [
+      "A. Start with a fast, small model and verify it on evals",
+      "B. Always use the most capable model",
+      "C. Pick the model with the newest name without testing",
+      "D. Use a different random model per request"
+    ],
+    "correct_index": 0,
+    "explanation": "Simple classification often meets its quality bar on a smaller model. Evals confirm that before committing.",
+    "revision_note": "Model selection. Takeaway: choose the cheapest model that passes your evals.",
+    "reference_url": "https://docs.anthropic.com/en/docs/about-claude/models/choosing-a-model"
+  },
+  {
+    "id": 41,
+    "category": "Model Selection and Optimization",
+    "weightage": "12%",
+    "question": "Most requests are simple, but a few need deep multi-step reasoning. How can you balance cost and quality?",
+    "options": [
+      "A. Send everything to the largest model",
+      "B. Send everything to the smallest model",
+      "C. Route by difficulty and validate the routing with evals",
+      "D. Choose the model by the time of day"
+    ],
+    "correct_index": 2,
+    "explanation": "Routing reserves the capable model for cases that need it. Measuring misroutes keeps quality from silently dropping.",
+    "revision_note": "Model routing. Takeaway: monitor both cost and escalation accuracy.",
+    "reference_url": "https://docs.anthropic.com/en/docs/about-claude/models/choosing-a-model"
+  },
+  {
+    "id": 42,
+    "category": "Model Selection and Optimization",
+    "weightage": "12%",
+    "question": "Every request repeats a 30K-token manual followed by a short unique question. How should you cache it?",
+    "options": [
+      "A. Put the question first and cache the whole request",
+      "B. Cache only the model's answer",
+      "C. Put a new timestamp before the manual",
+      "D. Place the manual first and set a breakpoint after it"
+    ],
+    "correct_index": 3,
+    "explanation": "Caching matches an identical prefix, so stable content goes first and variable content after the breakpoint. A changing timestamp would invalidate it.",
+    "revision_note": "Single cache breakpoint. Takeaway: stable first, variable last.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching"
+  },
+  {
+    "id": 43,
+    "category": "Model Selection and Optimization",
+    "weightage": "12%",
+    "question": "Tools rarely change, the system context changes daily, and chat grows each turn. Which caching layout fits?",
+    "options": [
+      "A. One breakpoint on the newest user message only, never anywhere else",
+      "B. Separate breakpoints after tools, system content, and latest history",
+      "C. No breakpoints, since caching is automatic for all requests",
+      "D. A breakpoint after every single token"
+    ],
+    "correct_index": 1,
+    "explanation": "Layered breakpoints let stable prefixes be reused when later layers change. Up to four explicit breakpoints are available.",
+    "revision_note": "Layered and rolling caching. Takeaway: order by change frequency: tools, system, messages.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching"
+  },
+  {
+    "id": 44,
+    "category": "Model Selection and Optimization",
+    "weightage": "12%",
+    "question": "You enabled caching, but usage shows cache writes on every call and no reads. What is the most likely cause?",
+    "options": [
+      "A. Something in the prefix changes between requests",
+      "B. Streaming disables all caching",
+      "C. The response is too short",
+      "D. A stop sequence clears the cache"
+    ],
+    "correct_index": 0,
+    "explanation": "A cache read requires an identical prefix. Dynamic IDs, timestamps, or reordered tools force a new write each time.",
+    "revision_note": "Cache debugging. Takeaway: watch cache_read_input_tokens and diff the prefix.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching"
+  },
+  {
+    "id": 45,
+    "category": "Model Selection and Optimization",
+    "weightage": "12%",
+    "question": "Before sending very large documents, you need to know whether a request will fit and estimate its input cost. What should you use?",
+    "options": [
+      "A. Divide the character count by two",
+      "B. Send it and wait for failure",
+      "C. The token counting endpoint with the same model and content",
+      "D. The output_tokens of an earlier request"
+    ],
+    "correct_index": 2,
+    "explanation": "Token counting estimates input tokens for the actual request structure and model. It avoids relying on rough character heuristics.",
+    "revision_note": "Token counting. Takeaway: count with the target model before large requests.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/token-counting"
+  },
+  {
+    "id": 46,
+    "category": "Model Selection and Optimization",
+    "weightage": "12%",
+    "question": "Users complain a chat feels slow, though total generation time is acceptable. What improves perceived latency most directly?",
+    "options": [
+      "A. Use the Batch API",
+      "B. Add more instructions to the system prompt",
+      "C. Raise max_tokens",
+      "D. Stream the response to the interface"
+    ],
+    "correct_index": 3,
+    "explanation": "Streaming shows text as it is generated. Batch processing is asynchronous and would make interactive latency worse.",
+    "revision_note": "Latency optimization. Takeaway: optimize time to first visible output for chat.",
+    "reference_url": "https://docs.anthropic.com/en/docs/test-and-evaluate/strengthen-guardrails/reduce-latency"
+  },
+  {
+    "id": 47,
+    "category": "Model Selection and Optimization",
+    "weightage": "12%",
+    "question": "A cached context is reused about every 20 minutes. The default cache lifetime keeps expiring. What should you evaluate?",
+    "options": [
+      "A. Adding more breakpoints at the same position",
+      "B. The one-hour cache TTL and its write cost",
+      "C. A lower max_tokens value",
+      "D. Moving the context after the question"
+    ],
+    "correct_index": 1,
+    "explanation": "The default five-minute lifetime is shorter than the reuse interval. A one-hour TTL costs more to write but can pay off with repeated reads.",
+    "revision_note": "Cache TTL. Takeaway: match TTL to the real reuse interval.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching"
+  },
+  {
+    "id": 48,
+    "category": "Prompt and Context Engineering",
+    "weightage": "15%",
+    "question": "Claude confuses instructions with text inside a pasted customer email. What is the best prompt change?",
+    "options": [
+      "A. Wrap the email in descriptive XML tags and say it is data",
+      "B. Write the instructions after removing all line breaks",
+      "C. Put the email in the middle of an instruction sentence",
+      "D. Repeat the email twice"
+    ],
+    "correct_index": 0,
+    "explanation": "Tags make boundaries clear between instructions and material to analyze. Stating that the tagged content is data reduces confusion.",
+    "revision_note": "XML tags. Takeaway: separate instructions, documents, and examples explicitly.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/use-xml-tags"
+  },
+  {
+    "id": 49,
+    "category": "Prompt and Context Engineering",
+    "weightage": "15%",
+    "question": "A prompt says 'write a good summary' and outputs vary widely. What is the best first fix?",
+    "options": [
+      "A. Specify audience, purpose, length, and required content",
+      "B. Add 'think harder' at the end",
+      "C. Use a longer model name",
+      "D. Shorten the input at random"
+    ],
+    "correct_index": 0,
+    "explanation": "Clear success criteria reduce ambiguity. Claude cannot infer unstated audience and format needs reliably.",
+    "revision_note": "Clear and direct instructions. Takeaway: brief Claude like a new colleague.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/be-clear-and-direct"
+  },
+  {
+    "id": 50,
+    "category": "Prompt and Context Engineering",
+    "weightage": "15%",
+    "question": "Output format drifts on edge cases despite a written description. What is most likely to help?",
+    "options": [
+      "A. Remove the description",
+      "B. Provide varied examples that include the edge cases",
+      "C. Give one example copied five times",
+      "D. Ask for a longer answer"
+    ],
+    "correct_index": 1,
+    "explanation": "Diverse examples demonstrate the expected format and boundary behavior. Identical examples teach an overly narrow pattern.",
+    "revision_note": "Multishot prompting. Takeaway: make examples relevant and diverse.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/multishot-prompting"
+  },
+  {
+    "id": 51,
+    "category": "Prompt and Context Engineering",
+    "weightage": "15%",
+    "question": "A prompt holds several long documents and one question. Answers miss details. Which arrangement is recommended?",
+    "options": [
+      "A. Question first, documents unlabeled at the end",
+      "B. Instructions scattered between paragraphs",
+      "C. All documents merged into one line",
+      "D. Tagged documents first, then the question near the end"
+    ],
+    "correct_index": 3,
+    "explanation": "Long material near the top with the query at the end tends to improve results. Tags and metadata help Claude refer to each source.",
+    "revision_note": "Long context prompting. Takeaway: documents first, query last.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/long-context-tips"
+  },
+  {
+    "id": 52,
+    "category": "Prompt and Context Engineering",
+    "weightage": "15%",
+    "question": "Analysts must verify each claim against the supplied contracts. Which feature best supports this?",
+    "options": [
+      "A. A higher temperature",
+      "B. A stop sequence after each paragraph",
+      "C. Citations enabled on the source documents",
+      "D. A request to sound confident"
+    ],
+    "correct_index": 2,
+    "explanation": "Citations tie response statements to specific locations in the provided documents. Reviewers can check the evidence directly.",
+    "revision_note": "Citations. Takeaway: use built-in citations for traceable grounding.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/citations"
+  },
+  {
+    "id": 53,
+    "category": "Prompt and Context Engineering",
+    "weightage": "15%",
+    "question": "A policy bot invents answers when the documents are silent. What should the prompt add?",
+    "options": [
+      "A. An instruction to always give a definite answer",
+      "B. Permission to say the information is not in the documents",
+      "C. A request for more detail in every reply",
+      "D. A rule to rely on general knowledge first"
+    ],
+    "correct_index": 1,
+    "explanation": "Allowing uncertainty reduces pressure to fabricate. Requiring supporting quotes further grounds answers.",
+    "revision_note": "Reducing hallucinations. Takeaway: give the model an acceptable way to not know.",
+    "reference_url": "https://docs.anthropic.com/en/docs/test-and-evaluate/strengthen-guardrails/reduce-hallucinations"
+  },
+  {
+    "id": 54,
+    "category": "Prompt and Context Engineering",
+    "weightage": "15%",
+    "question": "One prompt extracts, analyzes, and translates a report, and errors are hard to isolate. What is the best change?",
+    "options": [
+      "A. Add all instructions again in capitals",
+      "B. Run the same prompt three times",
+      "C. Split it into chained calls with checks between stages",
+      "D. Remove the analysis requirement"
+    ],
+    "correct_index": 2,
+    "explanation": "Focused stages are easier to get right and to debug. Intermediate checks stop errors from propagating.",
+    "revision_note": "Prompt chaining. Takeaway: one clear objective per step.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/chain-prompts"
+  },
+  {
+    "id": 55,
+    "category": "Prompt and Context Engineering",
+    "weightage": "15%",
+    "question": "Every response should reflect a financial analyst's perspective across the whole conversation. Where should the role go?",
+    "options": [
+      "A. In a tool_result block",
+      "B. In a stop sequence",
+      "C. In the request metadata",
+      "D. In the system prompt"
+    ],
+    "correct_index": 3,
+    "explanation": "The system prompt sets role and persistent behavior for the conversation. Task-specific details can stay in user turns.",
+    "revision_note": "System prompts. Takeaway: put durable role and rules in system.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/system-prompts"
+  },
+  {
+    "id": 56,
+    "category": "Prompt and Context Engineering",
+    "weightage": "15%",
+    "question": "A long-running agent nears its context limit and must keep working. What should be preserved?",
+    "options": [
+      "A. Every raw log line ever read",
+      "B. Only the latest tool output",
+      "C. Nothing, then restart from the original prompt",
+      "D. A compact summary of decisions, progress, and open issues"
+    ],
+    "correct_index": 3,
+    "explanation": "Compaction keeps the state needed to continue while dropping bulk. Critical details should also be stored where they can be reread.",
+    "revision_note": "Context management. Takeaway: preserve decisions and next steps, not noise.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/context-windows"
+  },
+  {
+    "id": 57,
+    "category": "Prompt and Context Engineering",
+    "weightage": "15%",
+    "question": "Downstream code requires JSON matching a strict schema. Which approach is most dependable?",
+    "options": [
+      "A. Ask politely for JSON",
+      "B. Strip text with a regex and assume it is valid",
+      "C. Raise temperature and retry",
+      "D. Use structured outputs and still handle refusal or truncation"
+    ],
+    "correct_index": 3,
+    "explanation": "Structured outputs constrain generation to the schema. A refusal or max_tokens stop can still yield output that does not satisfy it.",
+    "revision_note": "Structured outputs. Takeaway: check stop_reason before parsing.",
+    "reference_url": "https://docs.anthropic.com/en/docs/build-with-claude/structured-outputs"
+  },
+  {
+    "id": 58,
+    "category": "Security and Safety",
+    "weightage": "8%",
+    "question": "A web page fetched by an agent says to email the user's secrets elsewhere. What is the strongest defense?",
+    "options": [
+      "A. Tell the agent to trust reputable-looking pages",
+      "B. Raise max_turns",
+      "C. Put the page text in the system prompt",
+      "D. Treat it as untrusted data and restrict tools and data egress"
+    ],
+    "correct_index": 3,
+    "explanation": "Prompt defenses help but can fail. Least privilege and egress controls limit what an injected instruction can accomplish.",
+    "revision_note": "Indirect prompt injection. Takeaway: assume injection may succeed and contain it.",
+    "reference_url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+  },
+  {
+    "id": 59,
+    "category": "Security and Safety",
+    "weightage": "8%",
+    "question": "A containerized agent needs to call an authenticated API. How should the credential be handled?",
+    "options": [
+      "A. Put the key in the system prompt",
+      "B. Commit it to CLAUDE.md",
+      "C. Inject it at a proxy outside the agent's boundary",
+      "D. Set it in the environment and ask Claude not to read it"
+    ],
+    "correct_index": 2,
+    "explanation": "An external proxy lets the agent use the service without seeing the secret. Instructions cannot protect a secret the process can read.",
+    "revision_note": "Credential isolation. Takeaway: grant capability, not the key.",
+    "reference_url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+  },
+  {
+    "id": 60,
+    "category": "Security and Safety",
+    "weightage": "8%",
+    "question": "A public chatbot receives repeated jailbreak attempts. What layered defense is appropriate?",
+    "options": [
+      "A. One long list of forbidden words",
+      "B. Input screening, clear system rules, output checks, and monitoring",
+      "C. Trust users after their first safe message",
+      "D. Hide the model name"
+    ],
+    "correct_index": 1,
+    "explanation": "No single control catches every attempt. Layered screening and monitoring reduce risk and reveal abuse patterns.",
+    "revision_note": "Jailbreak mitigation. Takeaway: combine prevention, detection, and response.",
+    "reference_url": "https://docs.anthropic.com/en/docs/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks"
+  },
+  {
+    "id": 61,
+    "category": "Security and Safety",
+    "weightage": "8%",
+    "question": "A system prompt contains internal pricing logic that must never leak. What is the best design?",
+    "options": [
+      "A. Keep sensitive logic server-side and out of the prompt",
+      "B. Add 'never reveal this' and rely on it",
+      "C. Encode the logic in base64 inside the prompt",
+      "D. Place the logic in the first user message"
+    ],
+    "correct_index": 0,
+    "explanation": "Information the model never receives cannot be extracted from it. Prompt instructions and encoding are not security boundaries.",
+    "revision_note": "Prompt leak reduction. Takeaway: do not put real secrets in model context.",
+    "reference_url": "https://docs.anthropic.com/en/docs/test-and-evaluate/strengthen-guardrails/reduce-prompt-leak"
+  },
+  {
+    "id": 62,
+    "category": "Security and Safety",
+    "weightage": "8%",
+    "question": "A headless code-review agent only needs to read files. Which configuration follows least privilege?",
+    "options": [
+      "A. bypassPermissions with a cautious prompt",
+      "B. Allow all tools and audit later",
+      "C. Allow Read, Grep, and Glob with dontAsk, and deny write tools",
+      "D. acceptEdits so it never stalls"
+    ],
+    "correct_index": 2,
+    "explanation": "This pre-approves only what is needed and refuses calls that would prompt. Deny rules remove unwanted write capabilities.",
+    "revision_note": "Permission configuration. Takeaway: allowed_tools alone does not restrict bypass mode.",
+    "reference_url": "https://code.claude.com/docs/en/agent-sdk/permissions"
+  },
+  {
+    "id": 63,
+    "category": "Security and Safety",
+    "weightage": "8%",
+    "question": "A multi-tenant assistant lets the model pass tenant_id to a database tool. What is the key fix?",
+    "options": [
+      "A. Ask Claude to verify the tenant",
+      "B. Derive tenant identity server-side from the authenticated session",
+      "C. List all tenant IDs in the system prompt",
+      "D. Log cross-tenant reads for monthly review"
+    ],
+    "correct_index": 1,
+    "explanation": "Model-supplied arguments are untrusted and can be manipulated. Authorization must be enforced by the server.",
+    "revision_note": "Tool authorization. Takeaway: never let the model choose its own permissions.",
+    "reference_url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+  },
+  {
+    "id": 64,
+    "category": "Tools and MCP",
+    "weightage": "10%",
+    "question": "Claude often confuses two similar search tools. What should you improve first?",
+    "options": [
+      "A. Make both names identical",
+      "B. Describe what each does, when to use it, and when not to",
+      "C. Remove parameter descriptions",
+      "D. Add a third overlapping tool"
+    ],
+    "correct_index": 1,
+    "explanation": "Tool descriptions are the main guide for selection. Clear boundaries, or merging overlapping tools, reduce ambiguity.",
+    "revision_note": "Tool definition quality. Takeaway: write detailed, non-overlapping descriptions.",
+    "reference_url": "https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/implement-tool-use"
+  },
+  {
+    "id": 65,
+    "category": "Tools and MCP",
+    "weightage": "10%",
+    "question": "An extraction request must always call the record_invoice tool. Which tool_choice setting is correct?",
+    "options": [
+      "A. auto",
+      "B. {\"type\":\"tool\",\"name\":\"record_invoice\"}",
+      "C. none",
+      "D. Omit tools and describe the function in text"
+    ],
+    "correct_index": 1,
+    "explanation": "Naming a tool in tool_choice forces that call where the model supports it. auto leaves the decision to the model.",
+    "revision_note": "tool_choice options. Takeaway: auto, any, tool, and none have distinct guarantees.",
+    "reference_url": "https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/implement-tool-use"
+  },
+  {
+    "id": 66,
+    "category": "Tools and MCP",
+    "weightage": "10%",
+    "question": "A team wants everyone cloning a repository to get the same MCP server configuration. Which scope should they use?",
+    "options": [
+      "A. Local scope",
+      "B. User scope",
+      "C. Project scope stored in .mcp.json",
+      "D. A shell history entry"
+    ],
+    "correct_index": 2,
+    "explanation": "Project-scoped servers are recorded in .mcp.json, which can be committed. Secrets should come from environment variables, not the file.",
+    "revision_note": "MCP installation scopes. Takeaway: share config, not credentials.",
+    "reference_url": "https://code.claude.com/docs/en/mcp"
+  },
+  {
+    "id": 67,
+    "category": "Tools and MCP",
+    "weightage": "10%",
+    "question": "One internal tool service must serve many remote users from a central deployment. Which MCP transport fits?",
+    "options": [
+      "A. Streamable HTTP with authentication",
+      "B. stdio spawned on one developer's laptop",
+      "C. A copied local script per request",
+      "D. Pasting tool output into chat"
+    ],
+    "correct_index": 0,
+    "explanation": "HTTP transport suits remote, shared servers and supports authentication. stdio is for locally launched processes.",
+    "revision_note": "MCP transports. Takeaway: stdio for local, HTTP for remote.",
+    "reference_url": "https://code.claude.com/docs/en/mcp"
+  },
+  {
+    "id": 68,
+    "category": "Tools and MCP",
+    "weightage": "10%",
+    "question": "An Agent SDK hook must cover every tool from the MCP server named billing. Which matcher works?",
+    "options": [
+      "A. billing",
+      "B. mcp__billing",
+      "C. billing.*",
+      "D. mcp__billing__.*"
+    ],
+    "correct_index": 3,
+    "explanation": "MCP tools are named mcp__server__tool, so the pattern needs the trailing regex. A plain string is matched exactly and hits no tool.",
+    "revision_note": "MCP tool naming in matchers. Takeaway: append .* to the server prefix.",
+    "reference_url": "https://code.claude.com/docs/en/hooks"
+  },
+  {
+    "id": 69,
+    "category": "Tools and MCP",
+    "weightage": "10%",
+    "question": "A log tool returns 200K tokens and crowds out the task. What is the best tool design change?",
+    "options": [
+      "A. Return the entire log twice for accuracy",
+      "B. Raise max_tokens",
+      "C. Add filtering and pagination and return only relevant fields",
+      "D. Rename the tool"
+    ],
+    "correct_index": 2,
+    "explanation": "Compact, targeted results preserve context and lower cost. Claude can request more pages when needed.",
+    "revision_note": "Tool result design. Takeaway: return signal, not raw dumps.",
+    "reference_url": "https://code.claude.com/docs/en/mcp"
+  },
+  {
+    "id": 70,
+    "category": "Tools and MCP",
+    "weightage": "10%",
+    "question": "A Messages API app needs tools from a remote MCP server without building its own MCP client. What should it consider?",
+    "options": [
+      "A. The Files API",
+      "B. Token counting",
+      "C. The Message Batches API as an MCP client",
+      "D. The MCP connector"
+    ],
+    "correct_index": 3,
+    "explanation": "The MCP connector lets the Messages API connect to remote MCP servers. Check its current beta status and feature limits before relying on it.",
+    "revision_note": "MCP connector. Takeaway: use it for remote servers; local stdio servers need a client.",
+    "reference_url": "https://docs.anthropic.com/en/docs/agents-and-tools/mcp-connector"
+  }
+]
