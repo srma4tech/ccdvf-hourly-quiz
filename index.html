@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CCDV-F Hourly Quiz Bot — Free Automated Exam Prep</title>
+  <meta name="description" content="A $0/month automated Telegram quiz bot for the Claude Certified Developer – Foundations (CCDV-F) exam, powered by GitHub Actions and pure Python." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Optional: Google Analytics 4 (Replace G-XXXXXXXXXX with your Measurement ID) -->
+  <!--
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+  -->
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">CCDV-F Hourly</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#domains">Domains</a>
+        <a href="#architecture">Stack</a>
+        <a href="#exam-facts">Exam Facts</a>
+        <a href="https://github.com/srma4tech/ccdvf-hourly-quiz" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <p class="eyebrow">$0 / month &middot; GitHub Actions &middot; Pure Python</p>
+        <h1 class="hero-title">Master the CCDV-F exam, one scenario every hour.</h1>
+        <p class="hero-subtitle">
+          A free, zero-dependency Telegram quiz channel delivering original scenario-based questions mapped to the official Claude Certified Developer – Foundations (Exam Guide v1.1) domains—complete with anonymous polls, hidden spoiler answers, and official Anthropic documentation links.
+        </p>
+        <div class="hero-actions">
+          <a href="https://t.me/ccdvf_hourly" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-track="telegram_cta_hero">
+            Join @ccdvf_hourly on Telegram
+          </a>
+          <a href="https://github.com/srma4tech/ccdvf-hourly-quiz" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            View Source on GitHub
+          </a>
+        </div>
+        <p class="hero-note">Tip: Mute channel notifications and scroll through a curated batch at night.</p>
+      </div>
+    </section>
+
+    <!-- At a Glance Stats -->
+    <section class="stats-band" id="exam-facts">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-value">70</span>
+            <span class="stat-label">Original Scenario Questions</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">8</span>
+            <span class="stat-label">Weighted Official Domains</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">720</span>
+            <span class="stat-label">Passing Score (100–1,000)</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">$0</span>
+            <span class="stat-label">Monthly Infrastructure Cost</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Domains Breakdown -->
+    <section class="section" id="domains">
+      <div class="container">
+        <div class="section-header">
+          <h2>Exam Guide v1.1 Domain Weights</h2>
+          <p>Questions are distributed proportionally across all eight CCDV-F domains so your hourly revision matches what appears on the 120-minute Pearson VUE exam.</p>
+        </div>
+        <div class="domain-grid">
+          <article class="domain-card">
+            <div class="domain-top">
+              <span class="domain-index">D1</span>
+              <span class="domain-weight">20%</span>
+            </div>
+            <h3>Applications &amp; Integration</h3>
+            <p>Messages API mechanics, surface behavior, configuration, SDLC integration, and resilience patterns.</p>
+          </article>
+          <article class="domain-card">
+            <div class="domain-top">
+              <span class="domain-index">D2</span>
+              <span class="domain-weight">17%</span>
+            </div>
+            <h3>Agents &amp; Workflows</h3>
+            <p>Workflow vs. agent trade-offs, Claude Agent SDK, subagent isolation, hooks, and runtime choices.</p>
+          </article>
+          <article class="domain-card">
+            <div class="domain-top">
+              <span class="domain-index">D3</span>
+              <span class="domain-weight">15%</span>
+            </div>
+            <h3>Prompt &amp; Context Engineering</h3>
+            <p>Long-session context management, structured outputs, grounding, citations, and prompt revision.</p>
+          </article>
+          <article class="domain-card">
+            <div class="domain-top">
+              <span class="domain-index">D4</span>
+              <span class="domain-weight">12%</span>
+            </div>
+            <h3>Model Selection &amp; Optimization</h3>
+            <p>Generation mechanics, tier selection, token/cost diagnosis, latency trade-offs, and prompt caching.</p>
+          </article>
+          <article class="domain-card">
+            <div class="domain-top">
+              <span class="domain-index">D5</span>
+              <span class="domain-weight">10%</span>
+            </div>
+            <h3>Eval, Testing &amp; Debugging</h3>
+            <p>Evaluation design, LLM-as-judge patterns, and diagnosing failures from errors, logs, and traces.</p>
+          </article>
+          <article class="domain-card">
+            <div class="domain-top">
+              <span class="domain-index">D6</span>
+              <span class="domain-weight">10%</span>
+            </div>
+            <h3>Tools &amp; MCP</h3>
+            <p>Tool definitions, MCP server development, and choosing between built-in tools, custom tools, Skills, and MCPs.</p>
+          </article>
+          <article class="domain-card">
+            <div class="domain-top">
+              <span class="domain-index">D7</span>
+              <span class="domain-weight">8%</span>
+            </div>
+            <h3>Claude Code</h3>
+            <p>Operation across surfaces, <code>CLAUDE.md</code> hierarchy, sessions, settings, and extension packaging.</p>
+          </article>
+          <article class="domain-card">
+            <div class="domain-top">
+              <span class="domain-index">D8</span>
+              <span class="domain-weight">8%</span>
+            </div>
+            <h3>Security &amp; Safety</h3>
+            <p>Prompt injection defense, deterministic guardrails, hooks as safety controls, and secrets management.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section class="section section-dark" id="architecture">
+      <div class="container">
+        <div class="section-header light">
+          <h2>Zero-Dependency Architecture</h2>
+          <p>No servers, no paid schedulers, no databases, and no <code>pip install</code>. The entire loop runs natively inside GitHub Actions.</p>
+        </div>
+        <div class="arch-grid">
+          <div class="arch-step">
+            <span class="step-num">01</span>
+            <h3>GitHub Actions Cron</h3>
+            <p>Triggered automatically on an off-peak UTC schedule (<code>47 * * * *</code>) on the <code>master</code> branch.</p>
+          </div>
+          <div class="arch-step">
+            <span class="step-num">02</span>
+            <h3>Pure Python Script</h3>
+            <p>Uses only standard-library <code>urllib</code> to read the next scenario, post to Telegram, and advance <code>state.json</code>.</p>
+          </div>
+          <div class="arch-step">
+            <span class="step-num">03</span>
+            <h3>Telegram Bot API</h3>
+            <p>Publishes an anonymous <code>sendPoll</code> quiz followed immediately by a native <code>spoiler</code> answer &amp; docs link.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="section cta-section">
+      <div class="container cta-inner">
+        <h2>Ready to start your hourly practice loop?</h2>
+        <p>Built and maintained by Sachin Sharma for engineers preparing for Anthropic's developer certification.</p>
+        <a href="https://t.me/ccdvf_hourly" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-track="telegram_cta_footer">
+          Open @ccdvf_hourly in Telegram
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Independent community study resource. Not affiliated with or endorsed by Anthropic.</p>
+      <div class="footer-links">
+        <a href="https://t.me/ccdvf_hourly" target="_blank" rel="noopener noreferrer">Telegram</a>
+        <a href="https://github.com/srma4tech/ccdvf-hourly-quiz" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://in.linkedin.com/in/sachin-sharma-aem" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
